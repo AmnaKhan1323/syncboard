@@ -20,7 +20,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
 [Features](#-features) · [System Design](#-system-design) · [Architecture](#-high-level-architecture-hld) · [Tech Stack](#-tech-stack) · [WebSocket Events](#-websocket-architecture) · [Getting Started](#-getting-started)
-
+ 
 </div>
 
 ---
