@@ -1,0 +1,21 @@
+# Render free-tier service for the SyncBoard Socket.io server.
+# The Next.js app itself is deployed on Vercel; this service only runs
+# the standalone WebSocket server in server/index.ts (compiled to dist/).
+# No DATABASE_URL / REDIS_URL needed here — the socket server is in-memory.
+services:
+  - type: web
+    name: syncboard-socket
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: npm ci && npm run build:socket
+    startCommand: npm run start:socket
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Origin(s) allowed by socket CORS — set to the Vercel app URL,
+      # comma-separated if preview origins should be allowed too.
+      # PORT is injected by Render automatically.
+      - key: CLIENT_URL
+        sync: false

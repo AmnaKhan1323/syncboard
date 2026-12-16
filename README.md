@@ -25,6 +25,20 @@
 
 ---
 
+## 🚀 Live Demo
+
+**Live URL:** _TBD — deployment in progress (Next.js on Vercel, Socket.io server on Render, Postgres on Neon)._
+
+Try it with the demo account (public, demo-only credentials — do not reuse anywhere else):
+
+| Email | Password |
+|---|---|
+| `demo@syncboard.app` | `Demo1234!` |
+
+The demo account owns a seeded demo board. Note: on free-tier hosting the socket server may take ~30–60 seconds to wake up on first connection.
+
+---
+
 ## 📸 Screenshots
 
 <div align="center">

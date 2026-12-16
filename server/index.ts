@@ -2,13 +2,33 @@ import { Server as SocketIOServer } from 'socket.io';
 import { createServer } from 'http';
 import type { CursorPosition, Message } from '../types';
 
-const PORT = parseInt(process.env.SOCKET_PORT || '3001', 10);
+// Render (and most PaaS hosts) inject PORT; SOCKET_PORT is the local-dev name.
+const PORT = parseInt(process.env.PORT || process.env.SOCKET_PORT || '3001', 10);
 
-const httpServer = createServer();
+// Comma-separated list, e.g. "https://app.vercel.app,https://preview.vercel.app"
+const CORS_ORIGINS = (
+  process.env.CLIENT_URL ||
+  process.env.CORS_ORIGIN ||
+  process.env.NEXT_PUBLIC_APP_URL ||
+  'http://localhost:3000'
+)
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+const httpServer = createServer((req, res) => {
+  if (req.method === 'GET' && req.url === '/health') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ status: 'ok', service: 'syncboard-socket' }));
+    return;
+  }
+  res.writeHead(404, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ error: 'not found' }));
+});
 
 const io = new SocketIOServer(httpServer, {
   cors: {
-    origin: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+    origin: CORS_ORIGINS,
     methods: ['GET', 'POST'],
     credentials: true,
   },
@@ -179,7 +199,7 @@ function handleDisconnect(socket: { id: string; to: (room: string) => { emit: (e
 
 httpServer.listen(PORT, () => {
   console.log(`[Socket] WebSocket server running on port ${PORT}`);
-  console.log(`[Socket] Accepting connections from ${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}`);
+  console.log(`[Socket] Accepting connections from ${CORS_ORIGINS.join(', ')}`);
 });
 
 export { io };
