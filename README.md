@@ -2,6 +2,9 @@
 
 # 🔄 SyncBoard — Real-Time Collaborative Workspace
 
+**🚀 Live demo:** [https://syncboard-ten-phi.vercel.app](https://syncboard-ten-phi.vercel.app)
+
+
 ![SyncBoard Banner](https://img.shields.io/badge/SyncBoard-Collaborative%20Workspace-0EA5E9?style=for-the-badge&logo=socket.io&logoColor=white)
 ![Build](https://img.shields.io/badge/Build-Passing-brightgreen?style=for-the-badge)
 ![Coverage](https://img.shields.io/badge/Coverage-89%25-brightgreen?style=for-the-badge)
