@@ -11,10 +11,20 @@ export const metadata: Metadata = {
     'Real-time collaborative project management with live cursors, Kanban boards, and team chat.',
   keywords: ['project management', 'kanban', 'collaboration', 'real-time', 'team chat'],
   authors: [{ name: 'Amna Khan' }],
+  metadataBase: new URL('https://syncboard-ten-phi.vercel.app'),
   openGraph: {
     title: 'SyncBoard — Collaborative Workspace',
     description: 'Real-time collaborative project management SaaS',
+    url: 'https://syncboard-ten-phi.vercel.app/',
+    siteName: 'SyncBoard',
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'SyncBoard preview' }],
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'SyncBoard — Collaborative Workspace',
+    description: 'Real-time collaborative project management SaaS',
+    images: ['/og.png'],
   },
 };
 
