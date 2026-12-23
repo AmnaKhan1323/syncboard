@@ -47,7 +47,7 @@ const features = [
 const stats = [
   { value: '<100ms', label: 'Sync Latency' },
   { value: '50+', label: 'Concurrent Users' },
-  { value: '99.9%', label: 'Uptime SLA' },
+  { value: 'Live', label: 'Real-time Sync' },
   { value: '∞', label: 'Boards & Tasks' },
 ];
 
@@ -329,7 +329,7 @@ export default function LandingPage() {
                 Ready to sync your team?
               </h2>
               <p className="text-surface-400 mb-8 max-w-md mx-auto">
-                Join thousands of teams already using SyncBoard to collaborate in real-time.
+                Try the live demo board and collaborate in real-time.
               </p>
               <Link
                 href="/auth/signup"

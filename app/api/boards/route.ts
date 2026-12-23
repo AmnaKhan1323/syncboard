@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { demoBoard, isDemo, nextId, DEMO_USER } from '@/lib/demo';
 import { createBoardSchema } from '@/lib/validations';
 
 export async function GET() {
@@ -11,6 +12,7 @@ export async function GET() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    if(isDemo(session.user.id)) return NextResponse.json([demoBoard]);
     const boards = await prisma.board.findMany({
       where: {
         members: {
@@ -68,6 +70,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { title, description } = validation.data;
+    if(isDemo(session.user.id)){const b={...demoBoard,id:nextId('board'),title,description:description||null,columns:demoBoard.columns.map((c:any)=>({...c,id:nextId('col'),tasks:[]}))};return NextResponse.json(b,{status:201});}
 
     const board = await prisma.board.create({
       data: {

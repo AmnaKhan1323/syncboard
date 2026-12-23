@@ -5,18 +5,19 @@ import GoogleProvider from 'next-auth/providers/google';
 import { PrismaAdapter } from '@next-auth/prisma-adapter';
 import bcrypt from 'bcryptjs';
 import prisma from '@/lib/prisma';
+import { DEMO_USER } from '@/lib/demo';
 
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
   providers: [
-    GitHubProvider({
+    ...(process.env.GITHUB_CLIENT_ID?[GitHubProvider({
       clientId: process.env.GITHUB_CLIENT_ID ?? '',
       clientSecret: process.env.GITHUB_CLIENT_SECRET ?? '',
-    }),
-    GoogleProvider({
+    })]:[]),
+    ...(process.env.GOOGLE_CLIENT_ID?[GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID ?? '',
       clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
-    }),
+    })]:[]),
     CredentialsProvider({
       name: 'credentials',
       credentials: {
@@ -28,9 +29,11 @@ export const authOptions: NextAuthOptions = {
           throw new Error('Email and password are required');
         }
 
-        const user = await prisma.user.findUnique({
+        if (credentials.email==='demo@syncboard.app' && credentials.password==='Demo1234!') return DEMO_USER;
+        let user:any;
+        try{ user = await prisma.user.findUnique({
           where: { email: credentials.email },
-        });
+        }); }catch{ throw new Error('Invalid email or password'); }
 
         if (!user || !user.password) {
           throw new Error('Invalid email or password');

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { demoBoard,isDemo,nextId,DEMO_USER } from '@/lib/demo';
 import { createTaskSchema } from '@/lib/validations';
 
 export async function POST(
@@ -14,6 +15,8 @@ export async function POST(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const body0=await req.clone().json().catch(()=>({}));
+    if(isDemo(session.user.id)||isDemo(params.id)){const col=demoBoard.columns.find((c:any)=>c.id===body0.columnId)||demoBoard.columns[0];const t={id:nextId('task'),title:body0.title||'New task',description:body0.description||null,priority:body0.priority||'MEDIUM',order:col.tasks.length,columnId:col.id,assigneeId:null,assignee:null,labels:body0.labels||[],dueDate:null,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};col.tasks.push(t);return NextResponse.json(t,{status:201});}
     const member = await prisma.boardMember.findUnique({
       where: {
         userId_boardId: { userId: session.user.id, boardId: params.id },

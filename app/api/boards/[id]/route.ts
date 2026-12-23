@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { demoBoard,isDemo } from '@/lib/demo';
 import { updateBoardSchema } from '@/lib/validations';
 
 async function checkBoardAccess(boardId: string, userId: string) {
@@ -23,6 +24,7 @@ export async function GET(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    if(isDemo(session.user.id)||isDemo(params.id)) return NextResponse.json(demoBoard);
     const member = await checkBoardAccess(params.id, session.user.id);
     if (!member) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });

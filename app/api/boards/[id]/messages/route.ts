@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { demoMessages,isDemo,nextId,DEMO_USER } from '@/lib/demo';
 import { createMessageSchema } from '@/lib/validations';
 
 export async function GET(
@@ -14,6 +15,7 @@ export async function GET(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    if(isDemo(session.user.id)||isDemo(params.id)) return NextResponse.json(demoMessages);
     const member = await prisma.boardMember.findUnique({
       where: {
         userId_boardId: { userId: session.user.id, boardId: params.id },
@@ -54,6 +56,7 @@ export async function POST(
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    if(isDemo(session.user.id)||isDemo(params.id)){const b=await req.json();const m={id:nextId('msg'),content:b.content,boardId:params.id,userId:'demo-user',createdAt:new Date().toISOString(),user:DEMO_USER};demoMessages.push(m);return NextResponse.json(m,{status:201});}
 
     const member = await prisma.boardMember.findUnique({
       where: {
