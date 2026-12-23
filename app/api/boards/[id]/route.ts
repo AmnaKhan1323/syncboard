@@ -83,11 +83,6 @@ export async function PUT(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const member = await checkBoardAccess(params.id, session.user.id);
-    if (!member || member.role === 'MEMBER') {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-
     const body = await req.json();
     const validation = updateBoardSchema.safeParse(body);
 
@@ -96,6 +91,19 @@ export async function PUT(
         { error: validation.error.errors[0].message },
         { status: 400 }
       );
+    }
+
+    if (isDemo(session.user.id) || isDemo(params.id)) {
+      if (validation.data.title !== undefined) demoBoard.title = validation.data.title;
+      if (validation.data.description !== undefined)
+        demoBoard.description = validation.data.description;
+      demoBoard.updatedAt = new Date().toISOString();
+      return NextResponse.json(demoBoard);
+    }
+
+    const member = await checkBoardAccess(params.id, session.user.id);
+    if (!member || member.role === 'MEMBER') {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     const board = await prisma.board.update({
@@ -137,6 +145,12 @@ export async function DELETE(
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    if (isDemo(session.user.id) || isDemo(params.id)) {
+      // Demo board is a shared seed; acknowledge without destroying it so
+      // the demo keeps working for the next visitor.
+      return NextResponse.json({ message: 'Board deleted' });
     }
 
     const member = await checkBoardAccess(params.id, session.user.id);

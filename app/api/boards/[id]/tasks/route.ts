@@ -16,7 +16,7 @@ export async function POST(
     }
 
     const body0=await req.clone().json().catch(()=>({}));
-    if(isDemo(session.user.id)||isDemo(params.id)){const col=demoBoard.columns.find((c:any)=>c.id===body0.columnId)||demoBoard.columns[0];const t={id:nextId('task'),title:body0.title||'New task',description:body0.description||null,priority:body0.priority||'MEDIUM',order:col.tasks.length,columnId:col.id,assigneeId:null,assignee:null,labels:body0.labels||[],dueDate:null,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};col.tasks.push(t);return NextResponse.json(t,{status:201});}
+    if(isDemo(session.user.id)||isDemo(params.id)){const v=createTaskSchema.safeParse(body0);if(!v.success)return NextResponse.json({error:v.error.errors[0].message},{status:400});const col=demoBoard.columns.find((c:any)=>c.id===v.data.columnId);if(!col)return NextResponse.json({error:'Column not found in this board'},{status:404});const assignee=demoBoard.members.find((m:any)=>m.userId===v.data.assigneeId)?.user??null;const t={id:nextId('task'),title:v.data.title,description:v.data.description||null,priority:v.data.priority,order:col.tasks.length,columnId:col.id,assigneeId:assignee?assignee.id:null,assignee,labels:v.data.labels||[],dueDate:v.data.dueDate||null,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};col.tasks.push(t);return NextResponse.json(t,{status:201});}
     const member = await prisma.boardMember.findUnique({
       where: {
         userId_boardId: { userId: session.user.id, boardId: params.id },

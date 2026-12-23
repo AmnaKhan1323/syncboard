@@ -56,7 +56,7 @@ export async function POST(
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-    if(isDemo(session.user.id)||isDemo(params.id)){const b=await req.json();const m={id:nextId('msg'),content:b.content,boardId:params.id,userId:'demo-user',createdAt:new Date().toISOString(),user:DEMO_USER};demoMessages.push(m);return NextResponse.json(m,{status:201});}
+    if(isDemo(session.user.id)||isDemo(params.id)){const b=await req.json();const v=createMessageSchema.safeParse(b);if(!v.success)return NextResponse.json({error:v.error.errors[0].message},{status:400});const m={id:nextId('msg'),content:v.data.content,boardId:params.id,userId:'demo-user',createdAt:new Date().toISOString(),user:DEMO_USER};demoMessages.push(m);return NextResponse.json(m,{status:201});}
 
     const member = await prisma.boardMember.findUnique({
       where: {
