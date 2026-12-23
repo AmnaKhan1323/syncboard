@@ -29,7 +29,10 @@ export const authOptions: NextAuthOptions = {
           throw new Error('Email and password are required');
         }
 
-        if (credentials.email==='demo@syncboard.app' && credentials.password==='Demo1234!') return DEMO_USER;
+        if (credentials.email==='demo@syncboard.app') {
+          if (credentials.password==='Demo1234!') return DEMO_USER;
+          throw new Error('Invalid email or password');
+        }
         let user:any;
         try{ user = await prisma.user.findUnique({
           where: { email: credentials.email },
